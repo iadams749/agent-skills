@@ -27,9 +27,11 @@ gh pr diff <number>          # the change itself
 git diff main...HEAD         # when working from a local branch
 ```
 
+There may be other commands that can be used to get the diff for what you are looking to review, be sure to tailor this to the specific project or codebase that you're reviewing.
+
 **Full-codebase audit.** You are reviewing a whole package or repository with no single change to anchor on. This is a large job with many independent findings, so fan it out. Launch parallel sub-agents (the Agent tool), one per review area, then collect and rank what they find. See "Auditing a whole codebase" below.
 
-If you cannot tell which mode the user wants, ask with AskUserQuestion. Also ask whether they want every area covered or only a subset (for example "just correctness and security").
+If you cannot tell which mode the user wants, ask them what they want. Also ask whether they want every area covered or only a subset (for example "just correctness and security").
 
 # Review areas
 
@@ -72,10 +74,10 @@ When the review is done, write a short summary: the count of findings by severit
 
 Read the repository's own rules before you judge the code. Check `AGENTS.md`, `CONTRIBUTING.md`, and any linter config (`.golangci.yml`). A project convention that contradicts a general guideline wins for that project. Do not flag formatting that `gofmt` or the configured linter already handles on its own.
 
-Run the tools when you can. `go vet`, `go build`, and `golangci-lint run` catch the mechanical problems so you can spend your attention on the ones that need judgment. For a PR, `go test ./...` on the changed packages tells you whether the change is even safe to reason about.
+Run the tools when you can. `go vet`, `go build`, and `golangci-lint run` catch the mechanical problems so you can spend your attention on the ones that need judgment. For a PR, `go test ./...` on the changed packages tells you whether the change is even safe to reason about. There may be other ways to run tools as well, including make files, custom scripts, etc. Be sure to tailor your approach to the specific project.
 
 # Auditing a whole codebase
 
-For a full audit, fan out with the Agent tool. Launch one sub-agent per review area (Correctness, Security, Quality, Depth), each loading its reference file, each scoped to its own concern. Let them run in parallel, then collect the findings, remove duplicates, rank by severity, and write one combined report. Parallelism covers more of the codebase per pass, and the collection step is where you deduplicate and prioritize.
+For a full audit, fan out with the agents. Launch one sub-agent per review area (Correctness, Security, Quality, Depth), each loading its reference file, each scoped to its own concern. Let them run in parallel, then collect the findings, remove duplicates, rank by severity, and write one combined report. Parallelism covers more of the codebase per pass, and the collection step is where you deduplicate and prioritize.
 
 For a large area you can split further. Concurrency alone can be several sub-agents: one tracing goroutine lifecycles, one on shared mutable state, one on channel ownership, one on context propagation. Give each sub-agent the relevant reference file and a narrow slice of the checklist so their findings do not overlap.
